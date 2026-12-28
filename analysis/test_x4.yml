@@ -1,0 +1,79 @@
+# python analysis/basicsr/test.py -opt analysis/test_x4.yml
+# general settings
+name: CamSR_x4
+model_type: CompareModel
+scale: 4
+num_gpu: 1
+manual_seed: 10
+
+# network structures
+network_g:
+  type: CamSR
+  upscale: 4
+
+path:
+  pretrain_network_g: analysis/models/camsr_x4.pth
+  strict_load_g: true
+
+
+datasets:
+  test_1: # the 1st test dataset
+    name: Set5
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/Set5/HR
+    dataroot_lq: ../dataset/SR/Set5/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+
+  test_2: # the 2nd test dataset
+    name: Set14
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/Set14/HR
+    dataroot_lq: ../dataset/SR/Set14/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+  #
+  test_3: # the 3rd test dataset
+    name: B100
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/B100/HR
+    dataroot_lq: ../dataset/SR/B100/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+
+  test_4: # the 4th test dataset
+    name: Urban100
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/Urban100/HR
+    dataroot_lq: ../dataset/SR/Urban100/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+
+  test_5: # the 5th test dataset
+    name: Mamga109
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/MANGA109/HR
+    dataroot_lq: ../dataset/SR/MANGA109/LR_bicubic/X4
+    filename_tmpl: "{}_LRBI_x4"
+    io_backend:
+      type: disk
+
+
+# validation settings
+val:
+  save_img: true
+  suffix: ~
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 4
+      test_y_channel: true
+    ssim:
+      type: calculate_ssim
+      crop_border: 4
+      test_y_channel: true

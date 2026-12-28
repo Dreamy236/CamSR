@@ -1,0 +1,92 @@
+# python basicsr/test.py -opt options/test/test_CamSRfu_x4_ablation.yml
+# general settings
+name: CamSRfu_x4_ablation
+model_type: CamSRModel
+scale: 4
+num_gpu: 1
+manual_seed: 10
+
+datasets:
+  test_1: # the 1st test dataset
+    name: Set5
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/Set5/HR
+    dataroot_lq: ../dataset/SR/Set5/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+
+  test_2: # the 2nd test dataset
+    name: Set14
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/Set14/HR
+    dataroot_lq: ../dataset/SR/Set14/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+  #
+  test_3: # the 3rd test dataset
+    name: B100
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/B100/HR
+    dataroot_lq: ../dataset/SR/B100/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+
+  test_4: # the 4th test dataset
+    name: Urban100
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/Urban100/HR
+    dataroot_lq: ../dataset/SR/Urban100/LR_bicubic/X4
+    filename_tmpl: "{}x4"
+    io_backend:
+      type: disk
+
+  test_5: # the 5th test dataset
+    name: Mamga109
+    type: PairedImageDataset
+    dataroot_gt: ../dataset/SR/MANGA109/HR
+    dataroot_lq: ../dataset/SR/MANGA109/LR_bicubic/X4
+    filename_tmpl: "{}_LRBI_x4"
+    io_backend:
+      type: disk
+
+
+# network structures
+network_g:
+  type: CamSRfu
+  upscale: 4
+  in_chans: 3
+  img_size: 64
+  img_range: 1.
+  d_state: 16
+  depths: [12]
+  embed_dim: 48
+  num_heads: 4
+  window_size: 16
+  mlp_ratio: 1.5
+  upsampler: "pixelshuffledirect"
+  use_sfrb: True
+  hybrid_cab: True
+  fusion_type: 'gate'  # 'gate', 'add', 'concat', 'ssm_only', 'mhsa_only'
+
+# path
+path:
+  pretrain_network_g: experiments/CamSRfu_x4_ablation/models/net_g_latest.pth
+  strict_load_g: true
+
+# validation settings
+val:
+  save_img: false
+  suffix: ~ # add suffix to saved images, if None, use exp name
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr
+      crop_border: 4
+      test_y_channel: true
+    ssim:
+      type: calculate_ssim
+      crop_border: 4
+      test_y_channel: true
